@@ -1,0 +1,18 @@
+@model Patient
+
+@{
+    ViewData["Title"] = "Delete patient";
+}
+
+<div class="crumb"><a asp-action="Details" asp-route-id="@Model.Id">&larr; Back to the patient</a></div>
+
+<div class="panel panel-pad form-narrow">
+    <h1 class="mb-2">Delete @Model.FullName?</h1>
+    <p>This also deletes their appointments and their login.</p>
+    <p class="text-secondary">A patient who has consultation records cannot be deleted, because the records are kept.</p>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
+        <button type="submit" class="btn btn-danger">Delete patient</button>
+        <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">Keep patient</a>
+    </form>
+</div>

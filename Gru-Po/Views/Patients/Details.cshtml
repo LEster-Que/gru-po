@@ -1,0 +1,95 @@
+@model PatientDetailsViewModel
+
+@{
+    ViewData["Title"] = "Patient details";
+    var p = Model.Patient;
+    var canManage = User.IsInRole(Roles.Admin);
+}
+
+<div class="crumb"><a asp-action="Index">&larr; Back to patients</a></div>
+
+<div class="page-head">
+    <div>
+        <h1>@p.FullName</h1>
+        <p class="sub">@p.Age years old &middot; @p.Gender</p>
+    </div>
+    @if (canManage)
+    {
+        <div class="page-actions">
+            <a class="btn btn-soft" asp-action="Edit" asp-route-id="@p.Id"><partial name="_Icon" model="@("edit")" />Edit</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@p.Id">Delete</a>
+        </div>
+    }
+</div>
+
+<div class="panel panel-pad">
+    <dl class="facts">
+        <dt>Age</dt><dd>@p.Age (born @p.DateOfBirth.ToString("MMM dd, yyyy"))</dd>
+        <dt>Gender</dt><dd>@p.Gender</dd>
+        <dt>Phone</dt><dd>@p.Phone</dd>
+        <dt>Address</dt><dd>@(string.IsNullOrWhiteSpace(p.Address) ? "Not provided" : p.Address)</dd>
+        <dt>Medical notes</dt>
+        <dd>
+            @if (string.IsNullOrWhiteSpace(p.Notes)) { <span class="text-secondary">None recorded</span> }
+            else { <div class="note-box">@p.Notes</div> }
+        </dd>
+    </dl>
+</div>
+
+<h2 class="section-title">Appointments</h2>
+@if (Model.Appointments.Count == 0)
+{
+    <div class="panel panel-pad text-secondary">No appointments to show.</div>
+}
+else
+{
+    <div class="panel">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Date and time</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model.Appointments)
+                    {
+                        <tr>
+                            <td><div class="cell-main">@a.AppointmentDate.ToString("MMM dd, yyyy")</div><div class="cell-sub">@a.AppointmentDate.ToString("h:mm tt")</div></td>
+                            <td>@a.DoctorName</td>
+                            <td>@a.Reason</td>
+                            <td><partial name="_StatusBadge" model="a.Status" /></td>
+                            <td class="actions"><a class="btn btn-soft btn-sm" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">Open</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.Consultations != null)
+{
+    <h2 class="section-title">Consultation records</h2>
+    @if (Model.Consultations.Count == 0)
+    {
+        <div class="panel panel-pad text-secondary">No consultation records you can see.</div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Doctor</th><th>Diagnosis</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Consultations)
+                        {
+                            <tr>
+                                <td><div class="cell-main">@c.ConsultationDate.ToString("MMM dd, yyyy")</div><div class="cell-sub">@c.ConsultationDate.ToString("h:mm tt")</div></td>
+                                <td>@c.DoctorName</td>
+                                <td>@c.Diagnosis</td>
+                                <td class="actions"><a class="btn btn-soft btn-sm" asp-controller="Consultations" asp-action="Details" asp-route-id="@c.Id">Open</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

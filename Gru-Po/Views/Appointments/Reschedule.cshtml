@@ -1,0 +1,41 @@
+@model RescheduleRequest
+
+@{
+    ViewData["Title"] = "Reschedule appointment";
+    var current = (AppointmentResponse)ViewBag.Appointment;
+}
+
+<div class="crumb"><a asp-action="Details" asp-route-id="@Model.Id">&larr; Back to the appointment</a></div>
+<div class="page-head">
+    <div>
+        <h1>Reschedule appointment</h1>
+        <p class="sub">@current.PatientName with @current.DoctorName, currently @current.AppointmentDate.ToString("dddd, MMM dd, yyyy h:mm tt").</p>
+    </div>
+    <partial name="_StatusBadge" model="current.Status" />
+</div>
+
+<div class="panel panel-pad form-narrow">
+    <form asp-action="Reschedule" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="All"></div>
+
+        <div class="field">
+            <label asp-for="DoctorId" class="form-label">Doctor</label>
+            <select asp-for="DoctorId" class="form-select">
+                @foreach (var d in (List<Doctor>)ViewBag.Doctors)
+                {
+                    <option value="@d.Id">@d.FullName (@d.Specialization)</option>
+                }
+            </select>
+            <span asp-validation-for="DoctorId" class="text-danger"></span>
+        </div>
+        <div class="field">
+            <label asp-for="AppointmentDate" class="form-label">New date and time</label>
+            <input asp-for="AppointmentDate" type="datetime-local" class="form-control" />
+            <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save new time</button>
+            <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        </div>
+    </form>
+</div>

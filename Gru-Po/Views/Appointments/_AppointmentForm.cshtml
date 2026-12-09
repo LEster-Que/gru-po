@@ -1,0 +1,26 @@
+@model AppointmentRequest
+
+<div asp-validation-summary="All"></div>
+
+<div class="field">
+    <label asp-for="DoctorId" class="form-label">Doctor</label>
+    <select asp-for="DoctorId" class="form-select">
+        <option value="">Select a doctor</option>
+        @foreach (var d in (List<Doctor>)ViewBag.Doctors)
+        {
+            <option value="@d.Id">@d.FullName (@d.Specialization)</option>
+        }
+    </select>
+    <span asp-validation-for="DoctorId" class="text-danger"></span>
+</div>
+<div class="field">
+    <label asp-for="AppointmentDate" class="form-label">Date and time</label>
+    <input asp-for="AppointmentDate" type="datetime-local" class="form-control" />
+    <div class="form-text">Pick a time inside the doctor's weekly schedule, on the half hour. <a asp-controller="Doctors" asp-action="Index">See the doctors' free times</a>.</div>
+    <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+</div>
+<div class="field">
+    <label asp-for="Reason" class="form-label">Reason for the visit</label>
+    <input asp-for="Reason" class="form-control" placeholder="For example: follow-up check-up" />
+    <span asp-validation-for="Reason" class="text-danger"></span>
+</div>

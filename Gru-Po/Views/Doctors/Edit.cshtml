@@ -1,0 +1,26 @@
+@model DoctorRequest
+
+@{
+    ViewData["Title"] = "Edit doctor";
+}
+
+<div class="crumb"><a asp-action="Details" asp-route-id="@Model.Id">&larr; Back to the doctor</a></div>
+<div class="page-head">
+    <div>
+        <h1>Edit doctor</h1>
+        <p class="sub">Login email: <strong>@ViewBag.LoginEmail</strong></p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-soft" asp-action="Schedule" asp-route-id="@Model.Id">Change weekly schedule</a>
+    </div>
+</div>
+
+<div class="panel panel-pad form-narrow">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <partial name="_DoctorForm" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        </div>
+    </form>
+</div>

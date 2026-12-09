@@ -1,0 +1,41 @@
+@model PatientRequest
+
+<div asp-validation-summary="All"></div>
+
+<div class="field">
+    <label asp-for="FullName" class="form-label">Full name</label>
+    <input asp-for="FullName" class="form-control" />
+    <span asp-validation-for="FullName" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 field">
+        <label asp-for="DateOfBirth" class="form-label">Date of birth</label>
+        <input asp-for="DateOfBirth" type="date" class="form-control" />
+        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 field">
+        <label asp-for="Gender" class="form-label">Gender</label>
+        <select asp-for="Gender" class="form-select">
+            <option value="">Select</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Other">Other</option>
+        </select>
+        <span asp-validation-for="Gender" class="text-danger"></span>
+    </div>
+</div>
+<div class="field">
+    <label asp-for="Phone" class="form-label">Phone number</label>
+    <input asp-for="Phone" type="tel" class="form-control" />
+    <span asp-validation-for="Phone" class="text-danger"></span>
+</div>
+<div class="field">
+    <label asp-for="Address" class="form-label">Address</label>
+    <input asp-for="Address" class="form-control" />
+    <span asp-validation-for="Address" class="text-danger"></span>
+</div>
+<div class="field">
+    <label asp-for="Notes" class="form-label">Medical notes</label>
+    <textarea asp-for="Notes" rows="4" class="form-control"></textarea>
+    <span asp-validation-for="Notes" class="text-danger"></span>
+</div>

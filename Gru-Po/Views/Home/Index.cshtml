@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Home";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var me = signedIn ? User.ToCurrentUser() : null;
+}
+
+@if (!signedIn)
+{
+    <section class="hero hero-enter">
+        <div>
+            <h1>Book your clinic visit without the waiting-room phone call.</h1>
+            <p class="lead">Pick a doctor, choose a free time, and follow your appointment from request to consultation. Doctors and clinic staff manage everything in one place.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Create a patient account</a>
+                <a class="btn btn-ghost btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
+            </div>
+        </div>
+
+        <div class="hero-slips" aria-hidden="true">
+            <div class="slip slip-Approved">
+                <div class="slip-date"><span class="mon">Sample</span><span class="day">09</span><span class="time">9:30 AM</span></div>
+                <div class="slip-body"><div class="who">Hypertension review</div><div class="meta">General Practice</div></div>
+                <div class="slip-end"><span class="status status-Approved">Approved</span></div>
+            </div>
+            <div class="slip slip-Pending">
+                <div class="slip-date"><span class="mon">Sample</span><span class="day">10</span><span class="time">10:30 AM</span></div>
+                <div class="slip-body"><div class="who">Follow-up check-up</div><div class="meta">Waiting for the doctor</div></div>
+                <div class="slip-end"><span class="status status-Pending">Pending</span></div>
+            </div>
+            <div class="slip slip-Completed">
+                <div class="slip-date"><span class="mon">Sample</span><span class="day">08</span><span class="time">9:00 AM</span></div>
+                <div class="slip-body"><div class="who">Cough and runny nose</div><div class="meta">Consultation record ready</div></div>
+                <div class="slip-end"><span class="status status-Completed">Completed</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how">
+        <div class="panel"><h2>Request a time</h2><p>Choose a doctor and one of their free times. Your request starts as Pending.</p></div>
+        <div class="panel"><h2>Get an answer</h2><p>The doctor or clinic staff approve, reschedule or decline. You see the status at any time.</p></div>
+        <div class="panel"><h2>Keep your records</h2><p>After the visit, your diagnosis and treatment notes are saved under your account.</p></div>
+    </section>
+}
+else if (User.IsInRole(Roles.Admin))
+{
+    <div class="greet">
+        <h1>Welcome, @me!.Name</h1>
+        <p>You manage patients, doctors, appointments and the consultation log.</p>
+    </div>
+    <div class="tiles">
+        <a class="tile tile-primary" asp-controller="Appointments" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("calendar")" /></span>
+            <span><span class="tt">Appointments</span><span class="td">Approve, reschedule, cancel and track statuses</span></span>
+        </a>
+        <a class="tile" asp-controller="Patients" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("users")" /></span>
+            <span><span class="tt">Patient records</span><span class="td">Add, update, view and delete patients</span></span>
+        </a>
+        <a class="tile" asp-controller="Doctors" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("doctor")" /></span>
+            <span><span class="tt">Doctors</span><span class="td">Profiles, specializations and weekly schedules</span></span>
+        </a>
+        <a class="tile" asp-controller="Consultations" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("clipboard")" /></span>
+            <span><span class="tt">Consultation log</span><span class="td">Read-only list of all consultations</span></span>
+        </a>
+    </div>
+}
+else if (User.IsInRole(Roles.Doctor))
+{
+    <div class="greet">
+        <h1>Welcome, @me!.Name</h1>
+        <p>See who is coming in, answer requests and record consultations.</p>
+    </div>
+    <div class="tiles">
+        <a class="tile tile-primary" asp-controller="Appointments" asp-action="Index" asp-route-status="Pending">
+            <span class="ti"><partial name="_Icon" model="@("clock")" /></span>
+            <span><span class="tt">Requests to answer</span><span class="td">Accept or decline Pending appointments</span></span>
+        </a>
+        <a class="tile" asp-controller="Appointments" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("calendar")" /></span>
+            <span><span class="tt">My schedule</span><span class="td">All of your appointments</span></span>
+        </a>
+        <a class="tile" asp-controller="Consultations" asp-action="Create">
+            <span class="ti"><partial name="_Icon" model="@("plus")" /></span>
+            <span><span class="tt">Record a consultation</span><span class="td">Diagnosis and treatment notes</span></span>
+        </a>
+        <a class="tile" asp-controller="Patients" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("users")" /></span>
+            <span><span class="tt">My patients</span><span class="td">Profiles and medical details</span></span>
+        </a>
+    </div>
+}
+else
+{
+    <div class="greet">
+        <h1>Hello, @me!.Name</h1>
+        <p>Request a visit, follow your appointments and read your consultation records.</p>
+    </div>
+    <div class="tiles">
+        <a class="tile tile-primary" asp-controller="Appointments" asp-action="Create">
+            <span class="ti"><partial name="_Icon" model="@("plus")" /></span>
+            <span><span class="tt">Request an appointment</span><span class="td">Pick a doctor and a free time</span></span>
+        </a>
+        <a class="tile" asp-controller="Appointments" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("calendar")" /></span>
+            <span><span class="tt">My appointments</span><span class="td">Track statuses, edit or cancel Pending requests</span></span>
+        </a>
+        <a class="tile" asp-controller="Doctors" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("doctor")" /></span>
+            <span><span class="tt">Find a doctor</span><span class="td">Specializations and free times</span></span>
+        </a>
+        <a class="tile" asp-controller="Consultations" asp-action="Index">
+            <span class="ti"><partial name="_Icon" model="@("clipboard")" /></span>
+            <span><span class="tt">Consultation records</span><span class="td">Your past diagnoses and treatment notes</span></span>
+        </a>
+        <a class="tile" asp-controller="Patients" asp-action="Mine">
+            <span class="ti"><partial name="_Icon" model="@("user")" /></span>
+            <span><span class="tt">My details</span><span class="td">View and update your profile</span></span>
+        </a>
+    </div>
+}

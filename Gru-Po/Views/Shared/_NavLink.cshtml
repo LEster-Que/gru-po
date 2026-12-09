@@ -1,0 +1,7 @@
+@model (string Label, string Controller, string Action, string Icon, bool Active)
+<li>
+    <a class="rail-link @(Model.Active ? "active" : "")" href="@Url.Action(Model.Action, Model.Controller)" aria-current="@(Model.Active ? "page" : null)">
+        <partial name="_Icon" model="Model.Icon" />
+        <span>@Model.Label</span>
+    </a>
+</li>

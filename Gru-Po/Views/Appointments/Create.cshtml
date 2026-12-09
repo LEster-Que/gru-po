@@ -1,0 +1,23 @@
+@model AppointmentRequest
+
+@{
+    ViewData["Title"] = "Request an appointment";
+}
+
+<div class="crumb"><a asp-action="Index">&larr; My appointments</a></div>
+<div class="page-head">
+    <div>
+        <h1>Request an appointment</h1>
+        <p class="sub">Your request starts as Pending until the doctor or an admin responds.</p>
+    </div>
+</div>
+
+<div class="panel panel-pad form-narrow">
+    <form asp-action="Create" method="post">
+        <partial name="_AppointmentForm" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Request appointment</button>
+            <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

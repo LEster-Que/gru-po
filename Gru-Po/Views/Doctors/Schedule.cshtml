@@ -1,0 +1,57 @@
+@model Doctor
+
+@{
+    ViewData["Title"] = "Weekly schedule";
+    ViewData["Removable"] = true;
+    ViewData["DoctorId"] = Model.Id;
+}
+
+<div class="crumb"><a asp-action="Details" asp-route-id="@Model.Id">&larr; Back to @Model.FullName</a></div>
+<div class="page-head">
+    <div>
+        <h1>Weekly schedule</h1>
+        <p class="sub">@Model.FullName. Patients can only book times that fall inside these hours.</p>
+    </div>
+</div>
+
+<div class="panel panel-pad">
+    @if (Model.Availability.Count == 0)
+    {
+        <p class="text-secondary">No schedule has been set yet. Add working hours below.</p>
+    }
+    else
+    {
+        <partial name="_WeekGrid" model="Model.Availability" view-data="ViewData" />
+    }
+</div>
+
+<h2 class="section-title">Add working hours</h2>
+<div class="panel panel-pad">
+    <form asp-action="AddSlot" asp-route-id="@Model.Id" method="post">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="day" class="form-label">Day</label>
+                <select id="day" name="day" class="form-select">
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                    <option value="Sunday">Sunday</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <label for="start" class="form-label">From</label>
+                <input id="start" type="time" name="start" class="form-control" required />
+            </div>
+            <div class="col-md-3 col-6">
+                <label for="end" class="form-label">To</label>
+                <input id="end" type="time" name="end" class="form-control" required />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Add</button>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,38 @@
+@model List<AvailabilitySlot>
+@* Seven-day view of a doctor's weekly hours. Set ViewData["Removable"] = true (with ViewData["DoctorId"]) to show remove buttons. *@
+@{
+    var days = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+    var removable = ViewData["Removable"] is true;
+    var doctorId = ViewData["DoctorId"]?.ToString();
+}
+<div class="week">
+    @foreach (var day in days)
+    {
+        var has = Model.Any(s => s.Day == day);
+        <div class="week-day @(has ? "has" : "")">
+            <div class="dn">@day.ToString().Substring(0, 3)</div>
+            @if (!has)
+            {
+                <div class="off">Off</div>
+            }
+            <div class="blks">
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var s = Model[i];
+                if (s.Day != day) { continue; }
+                var removeLabel = "Remove " + day + " " + s.StartTime.ToString("h:mm tt") + " to " + s.EndTime.ToString("h:mm tt");
+                <div class="blk">
+                    @s.StartTime.ToString("h:mm tt") &ndash; @s.EndTime.ToString("h:mm tt")
+                    @if (removable)
+                    {
+                        <form asp-action="RemoveSlot" asp-route-id="@doctorId" method="post" class="d-inline">
+                            <input type="hidden" name="index" value="@i" />
+                            <button type="submit" class="btn btn-link btn-sm p-0 ms-1 text-danger" aria-label="@removeLabel">Remove</button>
+                        </form>
+                    }
+                </div>
+            }
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,30 @@
+@model AppointmentResponse
+@* One appointment as a "slip" card. Names depend on who is looking. *@
+@{
+    var a = Model;
+    var isPatient = User.IsInRole(Roles.Patient);
+    var isDoctor = User.IsInRole(Roles.Doctor);
+}
+<a class="slip slip-@a.Status" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">
+    <div class="slip-date">
+        <span class="mon">@a.AppointmentDate.ToString("MMM")</span>
+        <span class="day">@a.AppointmentDate.ToString("dd")</span>
+        <span class="time">@a.AppointmentDate.ToString("h:mm tt")</span>
+    </div>
+    <div class="slip-body">
+        <div class="who">
+            @if (isDoctor) { @a.PatientName }
+            else if (isPatient) { @a.DoctorName }
+            else { @a.PatientName <span class="text-secondary fw-normal">with</span> @a.DoctorName }
+        </div>
+        <div class="meta">
+            @a.AppointmentDate.ToString("dddd, MMM dd, yyyy")
+            @if (!isDoctor && !string.IsNullOrWhiteSpace(a.Specialization)) { <text> &middot; @a.Specialization</text> }
+        </div>
+        <div class="reason">@a.Reason</div>
+    </div>
+    <div class="slip-end">
+        <partial name="_StatusBadge" model="a.Status" />
+        <span class="small fw-semibold">Open</span>
+    </div>
+</a>

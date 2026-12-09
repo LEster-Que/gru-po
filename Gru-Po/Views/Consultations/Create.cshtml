@@ -1,0 +1,64 @@
+@model ConsultationRequest
+
+@{
+    ViewData["Title"] = "Record a consultation";
+    var appointments = (List<AppointmentResponse>)ViewBag.Appointments;
+}
+
+<div class="crumb"><a asp-action="Index">&larr; Back to consultation records</a></div>
+<div class="page-head">
+    <div>
+        <h1>Record a consultation</h1>
+        <p class="sub">Choose one of your Approved or Completed appointments that does not have a record yet.</p>
+    </div>
+</div>
+
+@if (appointments.Count == 0)
+{
+    <div class="panel empty">
+        <div class="ico"><partial name="_Icon" model="@("calendar")" /></div>
+        <h2>No appointments are waiting for a record</h2>
+        <p>Approve a request, or open a completed appointment, then come back here.</p>
+        <a class="btn btn-primary" asp-controller="Appointments" asp-action="Index">Go to my schedule</a>
+    </div>
+}
+else
+{
+    <div class="panel panel-pad form-narrow">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All"></div>
+
+            <div class="field">
+                <label asp-for="AppointmentId" class="form-label">Appointment</label>
+                <select asp-for="AppointmentId" class="form-select">
+                    <option value="">Select an appointment</option>
+                    @foreach (var a in appointments)
+                    {
+                        <option value="@a.Id">@a.AppointmentDate.ToString("MMM dd h:mm tt") - @a.PatientName - @a.Reason</option>
+                    }
+                </select>
+                <span asp-validation-for="AppointmentId" class="text-danger"></span>
+            </div>
+            <div class="field">
+                <label asp-for="ConsultationDate" class="form-label">Consultation date and time</label>
+                <input asp-for="ConsultationDate" type="datetime-local" class="form-control" />
+                <div class="form-text">Leave empty to use the current time.</div>
+                <span asp-validation-for="ConsultationDate" class="text-danger"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Diagnosis" class="form-label">Diagnosis</label>
+                <input asp-for="Diagnosis" class="form-control" />
+                <span asp-validation-for="Diagnosis" class="text-danger"></span>
+            </div>
+            <div class="field">
+                <label asp-for="TreatmentNotes" class="form-label">Treatment notes</label>
+                <textarea asp-for="TreatmentNotes" rows="6" class="form-control"></textarea>
+                <span asp-validation-for="TreatmentNotes" class="text-danger"></span>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save record</button>
+                <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+}

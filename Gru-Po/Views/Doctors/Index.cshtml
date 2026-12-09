@@ -1,0 +1,74 @@
+@model List<Doctor>
+
+@{
+    ViewData["Title"] = "Doctors";
+    var canManage = User.IsInRole(Roles.Admin);
+    var canBook = User.IsInRole(Roles.Patient);
+    string Initial(string name)
+    {
+        var n = name.Trim();
+        if (n.StartsWith("Dr. ", StringComparison.OrdinalIgnoreCase) && n.Length > 4) n = n.Substring(4);
+        return n.Length > 0 ? n.Substring(0, 1).ToUpperInvariant() : "?";
+    }
+}
+
+<div class="page-head">
+    <div>
+        <h1>@(canBook ? "Find a doctor" : "Doctors")</h1>
+        <p class="sub">@(canBook ? "Browse specializations and open a doctor's page to see free times." : "Doctor profiles, specializations and weekly availability.")</p>
+    </div>
+    @if (canManage)
+    {
+        <div class="page-actions">
+            <a class="btn btn-primary" asp-action="Create"><partial name="_Icon" model="@("plus")" />Add a doctor</a>
+        </div>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="toolbar">
+    <input type="search" name="specialization" value="@ViewBag.Specialization" class="form-control" placeholder="Search by specialization" aria-label="Search by specialization" />
+    <button type="submit" class="btn btn-soft">Search</button>
+    @if (!string.IsNullOrEmpty((string?)ViewBag.Specialization))
+    {
+        <a class="btn btn-ghost" asp-action="Index">Clear</a>
+    }
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="panel empty">
+        <div class="ico"><partial name="_Icon" model="@("doctor")" /></div>
+        <h2>No doctors found</h2>
+        <p>Try a different specialization, or clear the search.</p>
+    </div>
+}
+else
+{
+    <div class="doc-grid">
+        @foreach (var d in Model)
+        {
+            <article class="doc-card @(d.IsActive ? "" : "off")">
+                <div class="doc-top">
+                    <div class="doc-avatar" aria-hidden="true">@Initial(d.FullName)</div>
+                    <div>
+                        <div class="doc-name">@d.FullName</div>
+                        <div class="doc-spec">@d.Specialization</div>
+                    </div>
+                </div>
+                <div class="doc-meta">
+                    <div>@d.Phone</div>
+                    <div class="mt-1"><span class="tag @(d.IsActive ? "" : "tag-off")">@(d.IsActive ? "Accepting appointments" : "Not accepting appointments")</span></div>
+                </div>
+                <div class="doc-foot">
+                    <a class="btn btn-primary btn-sm" asp-action="Details" asp-route-id="@d.Id">Details and free times</a>
+                    @if (canManage)
+                    {
+                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@d.Id">Edit</a>
+                        <a class="btn btn-ghost btn-sm" asp-action="Schedule" asp-route-id="@d.Id">Schedule</a>
+                        <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@d.Id">Delete</a>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}

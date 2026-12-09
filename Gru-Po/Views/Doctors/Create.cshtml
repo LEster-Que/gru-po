@@ -1,0 +1,40 @@
+@model CreateDoctorRequest
+
+@{
+    ViewData["Title"] = "Add doctor";
+}
+
+<div class="crumb"><a asp-action="Index">&larr; Back to doctors</a></div>
+<div class="page-head">
+    <div>
+        <h1>Add a doctor</h1>
+        <p class="sub">This also creates the doctor's login. After saving, you can set the weekly schedule.</p>
+    </div>
+</div>
+
+<div class="panel panel-pad form-narrow">
+    <form asp-action="Create" method="post">
+        <partial name="_DoctorForm" model="Model" />
+
+        <div class="field">
+            <label asp-for="Email" class="form-label">Login email</label>
+            <input asp-for="Email" type="email" class="form-control" autocomplete="off" />
+            <div class="form-text">The doctor logs in with this email.</div>
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Password" class="form-label">Starting password</label>
+            <div class="pw-wrap">
+                <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+                <button type="button" class="pw-toggle" data-toggle-password aria-pressed="false">Show</button>
+            </div>
+            <div class="form-text">At least 6 characters.</div>
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save doctor</button>
+            <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

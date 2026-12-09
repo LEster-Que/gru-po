@@ -1,0 +1,37 @@
+@model ConsultationResponse
+
+@{
+    ViewData["Title"] = "Consultation record";
+    var c = Model;
+    var canEdit = User.IsInRole(Roles.Doctor) && User.ToCurrentUser().DoctorId == c.DoctorId;
+}
+
+<div class="crumb"><a asp-action="Index">&larr; Back to the list</a></div>
+
+<div class="page-head">
+    <div>
+        <h1>Consultation record</h1>
+        <p class="sub">@c.ConsultationDate.ToString("dddd, MMM dd, yyyy h:mm tt")</p>
+    </div>
+    <div class="page-actions">
+        @if (c.AppointmentId is int aid)
+        {
+            <a class="btn btn-ghost" asp-controller="Appointments" asp-action="Details" asp-route-id="@aid">View appointment</a>
+        }
+        @if (canEdit)
+        {
+            <a class="btn btn-soft" asp-action="Edit" asp-route-id="@c.Id"><partial name="_Icon" model="@("edit")" />Edit</a>
+        }
+    </div>
+</div>
+
+<div class="panel panel-pad">
+    <dl class="facts">
+        <dt>Date</dt><dd>@c.ConsultationDate.ToString("dddd, MMM dd, yyyy h:mm tt")</dd>
+        <dt>Patient</dt><dd>@c.PatientName</dd>
+        <dt>Doctor</dt><dd>@c.DoctorName</dd>
+        <dt>Appointment</dt><dd>@(c.AppointmentId is int apt ? "#" + apt : "None")</dd>
+        <dt>Diagnosis</dt><dd><strong>@c.Diagnosis</strong></dd>
+        <dt>Treatment notes</dt><dd><div class="note-box">@c.TreatmentNotes</div></dd>
+    </dl>
+</div>

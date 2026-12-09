@@ -1,0 +1,40 @@
+@model ConsultationUpdateRequest
+
+@{
+    ViewData["Title"] = "Edit consultation record";
+    var c = (ConsultationResponse)ViewBag.Consultation;
+}
+
+<div class="crumb"><a asp-action="Details" asp-route-id="@Model.Id">&larr; Back to the record</a></div>
+<div class="page-head">
+    <div>
+        <h1>Edit consultation record</h1>
+        <p class="sub">Patient: <strong>@c.PatientName</strong></p>
+    </div>
+</div>
+
+<div class="panel panel-pad form-narrow">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="All"></div>
+
+        <div class="field">
+            <label asp-for="ConsultationDate" class="form-label">Date and time</label>
+            <input asp-for="ConsultationDate" type="datetime-local" class="form-control" />
+            <span asp-validation-for="ConsultationDate" class="text-danger"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Diagnosis" class="form-label">Diagnosis</label>
+            <input asp-for="Diagnosis" class="form-control" />
+            <span asp-validation-for="Diagnosis" class="text-danger"></span>
+        </div>
+        <div class="field">
+            <label asp-for="TreatmentNotes" class="form-label">Treatment notes</label>
+            <textarea asp-for="TreatmentNotes" rows="6" class="form-control"></textarea>
+            <span asp-validation-for="TreatmentNotes" class="text-danger"></span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        </div>
+    </form>
+</div>

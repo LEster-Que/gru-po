@@ -1,0 +1,40 @@
+@model AboutOptions
+
+@{
+    ViewData["Title"] = "About";
+    bool IsPlaceholder(string v) => string.IsNullOrWhiteSpace(v) || (v.StartsWith("<") && v.EndsWith(">"));
+}
+
+<div class="page-head">
+    <div>
+        <h1>About</h1>
+        <p class="sub">@Model.Description</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel panel-pad h-100">
+            <h2 class="mb-3">@Model.AppName <span class="tag ms-1">Version @Model.Version</span></h2>
+            <p class="text-secondary">What it can do:</p>
+            <ul class="feature-list">
+                <li><partial name="_Icon" model="@("users")" /><span><strong>Patient management.</strong> Add, update, view and delete patient records.</span></li>
+                <li><partial name="_Icon" model="@("doctor")" /><span><strong>Doctor management.</strong> Profiles, specializations and weekly availability.</span></li>
+                <li><partial name="_Icon" model="@("calendar")" /><span><strong>Appointments.</strong> Patients request, and clinic staff approve, reschedule or cancel.</span></li>
+                <li><partial name="_Icon" model="@("clipboard")" /><span><strong>Consultation records.</strong> Dates, diagnoses and treatment notes, with access limits.</span></li>
+                <li><partial name="_Icon" model="@("clock")" /><span><strong>Tracking.</strong> Pending, Approved, Completed and Cancelled.</span></li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel panel-pad h-100">
+            <h2 class="mb-3">The team</h2>
+            <dl class="facts" style="grid-template-columns: 110px 1fr;">
+                <dt>Author</dt><dd>@Model.AuthorName</dd>
+                <dt>Course</dt><dd>@if (IsPlaceholder(Model.Course)) { <span class="placeholder-val">Not set yet</span> } else { @Model.Course }</dd>
+                <dt>School</dt><dd>@Model.School</dd>
+            </dl>
+            <a class="btn btn-soft mt-3" asp-action="Contact">Contact details</a>
+        </div>
+    </div>
+</div>

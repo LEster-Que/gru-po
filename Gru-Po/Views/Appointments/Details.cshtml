@@ -1,0 +1,98 @@
+@model AppointmentResponse
+
+@{
+    ViewData["Title"] = "Appointment";
+    var a = Model;
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var isDoctor = User.IsInRole(Roles.Doctor);
+    var isPatient = User.IsInRole(Roles.Patient);
+    var pending = a.Status == AppointmentStatus.Pending;
+    var open = pending || a.Status == AppointmentStatus.Approved;
+
+    var showApprove = (isAdmin || isDoctor) && pending;
+    var showEdit = isPatient && pending;
+    var showReschedule = isAdmin && open;
+    var showCancel = (isAdmin && open) || ((isDoctor || isPatient) && pending);
+    var showComplete = (isAdmin || isDoctor) && a.Status == AppointmentStatus.Approved;
+    var showRecord = isDoctor && (a.Status == AppointmentStatus.Approved || a.Status == AppointmentStatus.Completed);
+    var anyAction = showApprove || showEdit || showReschedule || showCancel || showComplete || showRecord;
+}
+
+<div class="crumb"><a asp-action="Index">&larr; Back to the list</a></div>
+
+<div class="page-head">
+    <div>
+        <h1>@a.AppointmentDate.ToString("dddd, MMM dd")</h1>
+        <p class="sub">@a.AppointmentDate.ToString("h:mm tt") &middot; @a.AppointmentDate.ToString("yyyy")</p>
+    </div>
+    <partial name="_StatusBadge" model="a.Status" />
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel panel-pad">
+            <dl class="facts">
+                <dt>Status</dt><dd><partial name="_StatusBadge" model="a.Status" /></dd>
+                <dt>Date and time</dt><dd>@a.AppointmentDate.ToString("dddd, MMM dd, yyyy h:mm tt")</dd>
+                <dt>Patient</dt>
+                <dd>
+                    @if (isAdmin || (isDoctor && a.Status != AppointmentStatus.Cancelled))
+                    {
+                        <a asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId">@a.PatientName</a>
+                    }
+                    else { @a.PatientName }
+                </dd>
+                <dt>Doctor</dt><dd>@a.DoctorName @if (!string.IsNullOrWhiteSpace(a.Specialization)) { <span class="text-secondary">(@a.Specialization)</span> }</dd>
+                <dt>Reason</dt><dd>@a.Reason</dd>
+                <dt>Requested</dt><dd>@a.CreatedAt.ToString("MMM dd, yyyy h:mm tt")</dd>
+                <dt>Last changed</dt><dd>@a.UpdatedAt.ToString("MMM dd, yyyy h:mm tt")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel panel-pad">
+            <h2 class="mb-3">Actions</h2>
+
+            @if (!anyAction)
+            {
+                <p class="text-secondary mb-0">No actions are available for a @a.Status appointment.</p>
+            }
+            else
+            {
+                <div class="action-bar">
+                    @if (showApprove)
+                    {
+                        <form asp-action="Approve" asp-route-id="@a.Id" method="post">
+                            <button type="submit" class="btn btn-success"><partial name="_Icon" model="@("check")" />@(isDoctor ? "Accept" : "Approve")</button>
+                        </form>
+                    }
+                    @if (showComplete)
+                    {
+                        <form asp-action="Complete" asp-route-id="@a.Id" method="post">
+                            <button type="submit" class="btn btn-primary"><partial name="_Icon" model="@("check")" />Mark as completed</button>
+                        </form>
+                    }
+                    @if (showRecord)
+                    {
+                        <a class="btn btn-soft" asp-controller="Consultations" asp-action="Create" asp-route-appointmentId="@a.Id">Record the consultation</a>
+                    }
+                    @if (showEdit)
+                    {
+                        <a class="btn btn-soft" asp-action="Edit" asp-route-id="@a.Id"><partial name="_Icon" model="@("edit")" />Edit this request</a>
+                    }
+                    @if (showReschedule)
+                    {
+                        <a class="btn btn-soft" asp-action="Reschedule" asp-route-id="@a.Id">Reschedule</a>
+                    }
+                    @if (showCancel)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@a.Id" method="post" onsubmit="return confirm('@(isDoctor ? "Decline" : "Cancel") this appointment?');">
+                            <button type="submit" class="btn btn-outline-danger">@(isDoctor ? "Decline" : "Cancel appointment")</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

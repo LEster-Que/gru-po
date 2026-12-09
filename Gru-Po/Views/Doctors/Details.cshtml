@@ -1,0 +1,92 @@
+@model DoctorDetailsViewModel
+
+@{
+    ViewData["Title"] = "Doctor details";
+    var d = Model.Doctor;
+    var canManage = User.IsInRole(Roles.Admin);
+    var canBook = User.IsInRole(Roles.Patient) && d.IsActive;
+}
+
+<div class="crumb"><a asp-action="Index">&larr; Back to doctors</a></div>
+
+<div class="page-head">
+    <div>
+        <h1>@d.FullName</h1>
+        <p class="sub">@d.Specialization</p>
+    </div>
+    @if (canManage)
+    {
+        <div class="page-actions">
+            <a class="btn btn-soft" asp-action="Edit" asp-route-id="@d.Id">Edit</a>
+            <a class="btn btn-soft" asp-action="Schedule" asp-route-id="@d.Id">Change schedule</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@d.Id">Delete</a>
+        </div>
+    }
+    else if (canBook)
+    {
+        <div class="page-actions">
+            <a class="btn btn-primary" asp-controller="Appointments" asp-action="Create" asp-route-doctorId="@d.Id">Request an appointment</a>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panel panel-pad h-100">
+            <dl class="facts" style="grid-template-columns: 150px 1fr;">
+                <dt>Specialization</dt><dd>@d.Specialization</dd>
+                <dt>Phone</dt><dd>@d.Phone</dd>
+                <dt>Email</dt><dd>@d.Email</dd>
+                <dt>Status</dt><dd><span class="tag @(d.IsActive ? "" : "tag-off")">@(d.IsActive ? "Accepting appointments" : "Not accepting appointments")</span></dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="panel panel-pad h-100">
+            <h2 class="mb-3">Weekly schedule</h2>
+            @if (d.Availability.Count == 0)
+            {
+                <p class="text-secondary mb-0">No schedule has been set yet.</p>
+            }
+            else
+            {
+                <partial name="_WeekGrid" model="d.Availability" />
+            }
+        </div>
+    </div>
+</div>
+
+<h2 class="section-title">Free times on a day</h2>
+<div class="panel panel-pad">
+    <form asp-action="Details" asp-route-id="@d.Id" method="get" class="toolbar">
+        <label for="date" class="form-label mb-0">Day</label>
+        <input id="date" type="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control" style="max-width: 200px" />
+        <button type="submit" class="btn btn-soft">Show free times</button>
+    </form>
+
+    <p class="fw-semibold mb-2">@Model.Date.ToString("dddd, MMM dd, yyyy")</p>
+    @if (Model.OpenSlots.Count == 0)
+    {
+        <p class="text-secondary mb-0">No free times. The doctor may not work that day, or every time is taken.</p>
+    }
+    else
+    {
+        <div class="chips">
+            @foreach (var slot in Model.OpenSlots)
+            {
+                if (canBook)
+                {
+                    <a class="chip" asp-controller="Appointments" asp-action="Create" asp-route-doctorId="@d.Id" asp-route-date="@slot.ToString("yyyy-MM-ddTHH:mm")" title="Request this time">@slot.ToString("h:mm tt")</a>
+                }
+                else
+                {
+                    <span class="chip chip-static">@slot.ToString("h:mm tt")</span>
+                }
+            }
+        </div>
+        @if (canBook)
+        {
+            <p class="hint mt-2 mb-0">Select a time to start a request.</p>
+        }
+    }
+</div>

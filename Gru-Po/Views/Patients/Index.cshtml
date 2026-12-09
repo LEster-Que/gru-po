@@ -1,0 +1,72 @@
+@model List<Patient>
+
+@{
+    ViewData["Title"] = "Patients";
+    var canManage = User.IsInRole(Roles.Admin);
+}
+
+<div class="page-head">
+    <div>
+        <h1>@(canManage ? "Patients" : "My patients")</h1>
+        <p class="sub">@(canManage ? "All patient records in the clinic." : "Patients who have an appointment with you.")</p>
+    </div>
+    @if (canManage)
+    {
+        <div class="page-actions">
+            <a class="btn btn-primary" asp-action="Create"><partial name="_Icon" model="@("plus")" />Add a patient</a>
+        </div>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="toolbar">
+    <input type="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by name or phone" aria-label="Search by name or phone" />
+    <button type="submit" class="btn btn-soft">Search</button>
+    @if (!string.IsNullOrEmpty((string?)ViewBag.Search))
+    {
+        <a class="btn btn-ghost" asp-action="Index">Clear</a>
+    }
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="panel empty">
+        <div class="ico"><partial name="_Icon" model="@("users")" /></div>
+        <h2>No patients found</h2>
+        <p>@(string.IsNullOrEmpty((string?)ViewBag.Search) ? "Patient records will appear here." : "Nothing matches your search. Try a different name or phone number.")</p>
+        @if (canManage)
+        {
+            <a class="btn btn-primary" asp-action="Create">Add a patient</a>
+        }
+    </div>
+}
+else
+{
+    <div class="panel">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td><a class="cell-main" asp-action="Details" asp-route-id="@p.Id">@p.FullName</a></td>
+                            <td>@p.Age</td>
+                            <td>@p.Gender</td>
+                            <td>@p.Phone</td>
+                            <td class="actions">
+                                <a class="btn btn-soft btn-sm" asp-action="Details" asp-route-id="@p.Id">Details</a>
+                                @if (canManage)
+                                {
+                                    <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                                    <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@p.Id">Delete</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

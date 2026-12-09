@@ -1,0 +1,97 @@
+@model AppointmentIndexViewModel
+
+@{
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var isDoctor = User.IsInRole(Roles.Doctor);
+    var isPatient = User.IsInRole(Roles.Patient);
+    ViewData["Title"] = isDoctor ? "My schedule" : isPatient ? "My appointments" : "Appointments";
+    var s = Model.Summary;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="sub">
+            @if (isPatient) { <text>Track your requests from Pending to Completed.</text> }
+            else if (isDoctor) { <text>Accept or decline Pending requests and complete Approved visits.</text> }
+            else { <text>Approve, reschedule or cancel appointment requests.</text> }
+        </p>
+    </div>
+    @if (isPatient)
+    {
+        <div class="page-actions">
+            <a class="btn btn-primary" asp-action="Create"><partial name="_Icon" model="@("plus")" />Request an appointment</a>
+        </div>
+    }
+</div>
+
+<div class="summary" role="navigation" aria-label="Filter by status">
+    <a class="sum-card sum-All @(Model.Status == null ? "on" : "")" asp-action="Index"><span class="n">@s.Total</span><span class="l">All</span></a>
+    <a class="sum-card sum-Pending @(Model.Status == AppointmentStatus.Pending ? "on" : "")" asp-action="Index" asp-route-status="Pending"><span class="n">@s.Pending</span><span class="l">Pending</span></a>
+    <a class="sum-card sum-Approved @(Model.Status == AppointmentStatus.Approved ? "on" : "")" asp-action="Index" asp-route-status="Approved"><span class="n">@s.Approved</span><span class="l">Approved</span></a>
+    <a class="sum-card sum-Completed @(Model.Status == AppointmentStatus.Completed ? "on" : "")" asp-action="Index" asp-route-status="Completed"><span class="n">@s.Completed</span><span class="l">Completed</span></a>
+    <a class="sum-card sum-Cancelled @(Model.Status == AppointmentStatus.Cancelled ? "on" : "")" asp-action="Index" asp-route-status="Cancelled"><span class="n">@s.Cancelled</span><span class="l">Cancelled</span></a>
+</div>
+
+<form asp-action="Index" method="get" class="toolbar">
+    <label for="status" class="form-label mb-0">Show</label>
+    <select id="status" name="status" class="form-select" data-autosubmit>
+        <option value="">All statuses</option>
+        @foreach (var status in Enum.GetValues<AppointmentStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@status</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-soft">Filter</button>
+    @if (Model.Status != null)
+    {
+        <a class="btn btn-ghost" asp-action="Index">Clear</a>
+    }
+</form>
+
+@if (Model.Appointments.Count == 0)
+{
+    <div class="panel empty">
+        <div class="ico"><partial name="_Icon" model="@("calendar")" /></div>
+        <h2>No appointments to show</h2>
+        <p>@(Model.Status != null ? "Nothing matches this status. Try another filter." : isPatient ? "You have not requested a visit yet." : "Appointments will appear here as they are requested.")</p>
+        @if (isPatient)
+        {
+            <a class="btn btn-primary" asp-action="Create">Request an appointment</a>
+        }
+    </div>
+}
+else if (isAdmin)
+{
+    <div class="panel">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Date and time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Appointments)
+                    {
+                        <tr>
+                            <td><div class="cell-main">@a.AppointmentDate.ToString("MMM dd, yyyy")</div><div class="cell-sub">@a.AppointmentDate.ToString("h:mm tt")</div></td>
+                            <td><a asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId">@a.PatientName</a></td>
+                            <td><div>@a.DoctorName</div><div class="cell-sub">@a.Specialization</div></td>
+                            <td>@a.Reason</td>
+                            <td><partial name="_StatusBadge" model="a.Status" /></td>
+                            <td class="actions"><a class="btn btn-soft btn-sm" asp-action="Details" asp-route-id="@a.Id">Open</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="slip-list">
+        @foreach (var a in Model.Appointments)
+        {
+            <partial name="_AppointmentSlip" model="a" />
+        }
+    </div>
+}

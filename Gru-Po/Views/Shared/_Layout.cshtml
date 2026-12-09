@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Clinic System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var me = signedIn ? User.ToCurrentUser() : null;
+    var controller = (ViewContext.RouteData.Values["controller"]?.ToString() ?? "").ToLowerInvariant();
+    var action = (ViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLowerInvariant();
+    var shownName = (me?.Name ?? "?").Trim();
+    if (shownName.StartsWith("Dr. ", StringComparison.OrdinalIgnoreCase) && shownName.Length > 4) shownName = shownName.Substring(4);
+    var initial = shownName.Length > 0 ? shownName[0] : '?';
+}
+<body class="@(signedIn ? "" : "is-public")">
+    <div class="app">
+
+        @if (signedIn)
+        {
+            <aside class="rail" id="sidebar" aria-label="Main navigation">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark"><partial name="_Icon" model="@("pulse")" /></span>
+                    <span>Clinic System<small>Appointments &amp; patients</small></span>
+                </a>
+
+                <ul class="rail-nav">
+                    <partial name="_NavLink" model='("Home", "Home", "Index", "home", controller == "home" && action == "index")' />
+                    @if (User.IsInRole(Roles.Admin))
+                    {
+                        <li class="rail-group">Manage</li>
+                        <partial name="_NavLink" model='("Appointments", "Appointments", "Index", "calendar", controller == "appointments")' />
+                        <partial name="_NavLink" model='("Patients", "Patients", "Index", "users", controller == "patients")' />
+                        <partial name="_NavLink" model='("Doctors", "Doctors", "Index", "doctor", controller == "doctors")' />
+                        <partial name="_NavLink" model='("Consultation log", "Consultations", "Index", "clipboard", controller == "consultations")' />
+                    }
+                    else if (User.IsInRole(Roles.Doctor))
+                    {
+                        <li class="rail-group">My work</li>
+                        <partial name="_NavLink" model='("My schedule", "Appointments", "Index", "calendar", controller == "appointments")' />
+                        <partial name="_NavLink" model='("My patients", "Patients", "Index", "users", controller == "patients")' />
+                        <partial name="_NavLink" model='("Consultation records", "Consultations", "Index", "clipboard", controller == "consultations")' />
+                        <partial name="_NavLink" model='("Doctors", "Doctors", "Index", "doctor", controller == "doctors")' />
+                    }
+                    else if (User.IsInRole(Roles.Patient))
+                    {
+                        <li class="rail-group">My care</li>
+                        <partial name="_NavLink" model='("My appointments", "Appointments", "Index", "calendar", controller == "appointments")' />
+                        <partial name="_NavLink" model='("Find a doctor", "Doctors", "Index", "doctor", controller == "doctors")' />
+                        <partial name="_NavLink" model='("Consultation records", "Consultations", "Index", "clipboard", controller == "consultations")' />
+                        <partial name="_NavLink" model='("My details", "Patients", "Mine", "user", controller == "patients")' />
+                    }
+
+                    <li class="rail-group">Clinic</li>
+                    <partial name="_NavLink" model='("About", "Home", "About", "info", controller == "home" && action == "about")' />
+                    <partial name="_NavLink" model='("Contact", "Home", "Contact", "mail", controller == "home" && action == "contact")' />
+                </ul>
+
+                <div class="rail-user">
+                    <div class="who">
+                        <span class="avatar" aria-hidden="true">@char.ToUpper(initial)</span>
+                        <div>
+                            <div class="name">@me!.Name</div>
+                            <div class="role">@me.Role</div>
+                        </div>
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn-rail">Log out</button>
+                    </form>
+                </div>
+            </aside>
+        }
+
+        <div class="main-col">
+            @if (signedIn)
+            {
+                <div class="topbar-mobile">
+                    <button type="button" class="burger" id="navToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                    </button>
+                    <a class="brand" asp-controller="Home" asp-action="Index">Clinic System</a>
+                </div>
+            }
+            else
+            {
+                <header class="public-bar">
+                    <a class="brand" asp-controller="Home" asp-action="Index">
+                        <span class="brand-mark"><partial name="_Icon" model="@("pulse")" /></span>
+                        <span>Clinic System<small>Appointments &amp; patients</small></span>
+                    </a>
+                    <nav class="public-links" aria-label="Main navigation">
+                        <a asp-controller="Home" asp-action="About">About</a>
+                        <a asp-controller="Home" asp-action="Contact">Contact</a>
+                        <a class="btn btn-ghost btn-sm" asp-controller="Account" asp-action="Login">Log in</a>
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Sign up</a>
+                    </nav>
+                </header>
+            }
+
+            <main class="content" id="main">
+                @if (TempData["Message"] is string message)
+                {
+                    <div class="flash flash-ok" role="status">
+                        <partial name="_Icon" model="@("check")" />
+                        <span>@message</span>
+                        <button type="button" class="close" data-dismiss-flash aria-label="Dismiss">&times;</button>
+                    </div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="flash flash-err" role="alert">
+                        <partial name="_Icon" model="@("alert")" />
+                        <span>@error</span>
+                        <button type="button" class="close" data-dismiss-flash aria-label="Dismiss">&times;</button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="site-foot">Clinic Appointment and Patient Management System</footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
