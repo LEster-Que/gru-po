@@ -7,14 +7,11 @@ using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers + Razor views (the web pages)
 builder.Services.AddControllersWithViews(options =>
 {
-    // Every form POST must carry the hidden anti-forgery token the form tag helper adds
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
 
-// Login: the browser keeps a login cookie after you sign in
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -23,9 +20,6 @@ builder.Services
         options.AccessDeniedPath = "/Account/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
 
-        // On every request, re-check the account still exists and refresh what it contains.
-        // This logs out deleted accounts, and stops an old cookie from matching a different
-        // person after the app restarts (nothing is saved, so ids can be reused).
         options.Events.OnValidatePrincipal = async context =>
         {
             var users = context.HttpContext.RequestServices.GetRequiredService<UserStore>();
