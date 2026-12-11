@@ -11,6 +11,5 @@ namespace gru_po.Models
         // A Patient account is linked to its patient record, a Doctor account to its doctor profile
         public int? PatientId { get; set; }
         public int? DoctorId { get; set; }
-        public int? AdminId { get; set; }
     }
 }
