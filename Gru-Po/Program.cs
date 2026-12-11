@@ -42,6 +42,7 @@ builder.Services.AddAuthorization();
 builder.Services.Configure<AboutOptions>(builder.Configuration.GetSection("About"));
 
 // In-memory data (no database yet). One shared copy for the whole app.
+builder.Services.AddSingleton<Db>();
 builder.Services.AddSingleton<UserStore>();
 builder.Services.AddSingleton<PatientStore>();
 builder.Services.AddSingleton<DoctorStore>();
@@ -58,7 +59,7 @@ builder.Services.AddSingleton<ConsultationService>();
 
 var app = builder.Build();
 
-SeedData.Load(app.Services);   // sample patients, doctors, appointments and demo accounts
+app.Services.GetRequiredService<Db>().CheckConnection();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
