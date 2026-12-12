@@ -1,9 +1,11 @@
+using gru_po.Data;
 using gru_po.Models;
 using gru_po.Security;
 using gru_po.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,10 +40,16 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// The About / Contact text lives in appsettings.json
 builder.Services.Configure<AboutOptions>(builder.Configuration.GetSection("About"));
 
-// In-memory data (no database yet). One shared copy for the whole app.
+// Database connection + data stores (MySQL when DefaultConnection is set, in-memory fallback otherwise)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (!string.IsNullOrWhiteSpace(connectionString))
+{
+    builder.Services.AddDbContext<ClinicDbContext>(options =>
+        options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0))));
+}
+builder.Services.AddSingleton<ClinicDb>();
 builder.Services.AddSingleton<UserStore>();
 builder.Services.AddSingleton<PatientStore>();
 builder.Services.AddSingleton<DoctorStore>();
