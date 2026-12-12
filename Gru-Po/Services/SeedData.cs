@@ -8,11 +8,13 @@ namespace gru_po.Services
     {
         public static void Load(IServiceProvider services)
         {
+            var users = services.GetRequiredService<UserStore>();
+            if (users.AnyUsers()) return;
+
             var patients = services.GetRequiredService<PatientStore>();
             var doctors = services.GetRequiredService<DoctorStore>();
             var appointments = services.GetRequiredService<AppointmentStore>();
             var consultations = services.GetRequiredService<ConsultationStore>();
-            var users = services.GetRequiredService<UserStore>();
 
             // ----- patients (ids 1-3) -----
             var james = patients.Add(new Patient { FullName = "James Desuyo", DateOfBirth = new DateTime(1990, 5, 14), Gender = "Male", Phone = "0912-345-6789", Address = "Liloan", Notes = "Allergic to her." });
