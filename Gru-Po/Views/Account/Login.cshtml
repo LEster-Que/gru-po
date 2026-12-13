@@ -1,5 +1,5 @@
 @model LoginRequest
-@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
 
 @{
     ViewData["Title"] = "Log in";
@@ -32,19 +32,5 @@
 
     <p class="mt-3 text-center">No account yet? <a asp-action="Register">Sign up as a patient</a></p>
 
-    @if (Env.EnvironmentName == "Development")
-    {
-        <details class="demo-box panel panel-pad">
-            <summary>Demo accounts (development only)</summary>
-            <table>
-                <thead><tr><th>Role</th><th>Email</th><th></th></tr></thead>
-                <tbody>
-                    <tr><td>Admin</td><td>admin@clinic.com</td><td><button type="button" data-fill-email="admin@clinic.com" data-fill-password="Admin123!">Fill in</button></td></tr>
-                    <tr><td>Doctor</td><td>christianny@clinic.com</td><td><button type="button" data-fill-email="christianny@clinic.com" data-fill-password="Doctor123!">Fill in</button></td></tr>
-                    <tr><td>Doctor</td><td>chauncy@clinic.com</td><td><button type="button" data-fill-email="chauncy@clinic.com" data-fill-password="Doctor123!">Fill in</button></td></tr>
-                    <tr><td>Patient</td><td>james@clinic.com</td><td><button type="button" data-fill-email="james@clinic.com" data-fill-password="Patient123!">Fill in</button></td></tr>
-                </tbody>
-            </table>
-        </details>
-    }
+    
 </div>
