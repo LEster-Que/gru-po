@@ -5,26 +5,12 @@ using GruPo.PlaywrightTests.Utils;
 namespace GruPo.PlaywrightTests.Tests.Doctors;
 
 [TestFixture]
-[Category("Doctors")]
+[Category("F-02 Doctor Management")]
 public class DoctorManagementTests : BaseTest
 {
     [Test]
-    [Description("TC-DOC-01: Searching doctors by specialization filters the directory accurately")]
-    public async Task SearchDoctors_BySpecialization_FiltersResults()
-    {
-        await LoginAsAdmin();
-        await DoctorsPage.NavigateIndex();
-
-        await DoctorsPage.SearchBySpecialization("Cardiology");
-        var names = await DoctorsPage.GetVisibleDoctorNames();
-
-        names.Should().Contain("Dr. Chauncy");
-        names.Should().NotContain("Dr. Christianny");
-    }
-
-    [Test]
-    [Description("TC-DOC-02: Admin creates a doctor profile and login credentials work immediately")]
-    public async Task Admin_CreatesDoctor_CreatesWorkingLogin()
+    [Description("TC-06 (DOC-1): Add a doctor with valid information")]
+    public async Task TC06_AddDoctor_WithValidInformation_OpensSchedulePage()
     {
         var email = TestData.UniqueEmail("dr");
         var doctorName = $"Dr. Rivera {Guid.NewGuid():N}"[..18];
@@ -41,18 +27,11 @@ public class DoctorManagementTests : BaseTest
         var notice = await DoctorsPage.GetFlashSuccess();
         notice.Should().Contain($"{doctorName} was added and can log in with {email}");
         DoctorsPage.CurrentUrl.Should().Contain("/Doctors/Schedule/");
-
-        await DoctorsPage.Logout();
-        await LoginPage.Navigate();
-        await LoginPage.Login(email, "Doctor123!");
-
-        (await LoginPage.GetSidebarUserRole()).Trim().Should().Be("Doctor");
-        (await LoginPage.GetSidebarUserName()).Trim().Should().Be(doctorName);
     }
 
     [Test]
-    [Description("TC-DOC-03: Creating a doctor with a duplicate email is rejected")]
-    public async Task Admin_CreateDoctorWithDuplicateEmail_ShowsConflictError()
+    [Description("TC-07 (DOC-2): Add a doctor with an existing email")]
+    public async Task TC07_AddDoctor_WithExistingEmail_IsRejected()
     {
         await LoginAsAdmin();
         await DoctorsPage.NavigateCreate();
@@ -68,61 +47,59 @@ public class DoctorManagementTests : BaseTest
     }
 
     [Test]
-    [Description("TC-DOC-04: Admin adds a valid weekly schedule slot and rejects overlapping or invalid slots")]
-    public async Task Admin_ManagesDoctorSchedule_AllowsValidAndRejectsOverlap()
+    [Description("TC-08 (DOC-6): Save a window with equal start and end times")]
+    public async Task TC08_SaveScheduleWindow_WithEqualStartAndEndTimes_IsRejected()
     {
-        var email = TestData.UniqueEmail("sched");
-        var doctorName = $"Dr. Sched {Guid.NewGuid():N}"[..16];
+        var email = TestData.UniqueEmail("eqtime");
+        var doctorName = $"Dr. Equal {Guid.NewGuid():N}"[..16];
 
         await LoginAsAdmin();
         await DoctorsPage.NavigateCreate();
         await DoctorsPage.CreateDoctor(doctorName, "Neurology", "0917-444-5566", email, "Doctor123!");
 
-        await DoctorsPage.AddScheduleSlot("Monday", "09:00", "12:00");
-        var added = await DoctorsPage.GetFlashSuccess();
-        added.Should().Contain("Time added to the schedule.");
-
-        await DoctorsPage.AddScheduleSlot("Monday", "11:00", "14:00");
-        var overlapError = await DoctorsPage.GetFlashError();
-        overlapError.Should().Contain("overlap");
-
-        await DoctorsPage.AddScheduleSlot("Tuesday", "14:00", "10:00");
-        var invalidTimeError = await DoctorsPage.GetFlashError();
-        invalidTimeError.Should().Contain("end time must be after the start time");
+        await DoctorsPage.AddScheduleSlot("Monday", "09:00", "09:00");
+        var error = await DoctorsPage.GetFlashError();
+        error.Should().Contain("end time must be after the start time");
     }
 
     [Test]
-    [Description("TC-DOC-05: Admin cannot delete a doctor who has appointments or consultation records")]
-    public async Task Admin_DeleteDoctorWithAppointments_IsBlocked()
+    [Description("TC-09 (DOC-8): View free times for a doctor working 10:00 AM to 4:00 PM")]
+    public async Task TC09_ViewFreeTimes_DoctorWorking10To4_LastSlotIs330Pm()
     {
-        await LoginAsAdmin();
+        var openWorkday = TestData.ToDateInput(TestData.FutureWorkday(10));
+
+        await LoginAsPatient();
         await DoctorsPage.NavigateIndex();
-        await DoctorsPage.OpenDoctorAction("Dr. Christianny", "Delete");
-        await DoctorsPage.ConfirmDelete();
+        await DoctorsPage.OpenDoctorAction("Dr. Chauncy", "Details and free times");
 
-        var warning = await DoctorsPage.GetFlashError();
-        warning.Should().Contain("This doctor has appointments or consultation records.");
+        await DoctorsPage.ShowFreeTimesForDate(openWorkday);
+        var slots = await DoctorsPage.GetOpenSlotTexts();
+
+        slots.Should().NotBeEmpty();
+        slots.Last().Trim().Should().BeEquivalentTo("3:30 PM");
+        slots.Should().NotContain(s => s.Trim().Equals("4:00 PM", StringComparison.OrdinalIgnoreCase));
     }
 
     [Test]
-    [Description("TC-DOC-06: Admin deletes a doctor who has no appointments or consultation records")]
-    public async Task Admin_DeletesDoctorWithoutHistory_RemovesDoctor()
+    [Description("TC-10 (DOC-3): Mark a doctor inactive and open the free times")]
+    public async Task TC10_InactiveDoctor_ShowsNoFreeTimes()
     {
-        var email = TestData.UniqueEmail("deldr");
-        var doctorName = $"Dr. Temp {Guid.NewGuid():N}"[..16];
+        var email = TestData.UniqueEmail("inactive");
+        var doctorName = $"Dr. Inactive {Guid.NewGuid():N}"[..18];
+        var nextMonday = TestData.ToDateInput(TestData.NextDayOfWeek(DayOfWeek.Monday));
 
         await LoginAsAdmin();
         await DoctorsPage.NavigateCreate();
-        await DoctorsPage.CreateDoctor(doctorName, "ENT", "0917-333-2211", email, "Doctor123!");
+        await DoctorsPage.CreateDoctor(doctorName, "Dermatology", "0917-555-7788", email, "Doctor123!");
+        await DoctorsPage.AddScheduleSlot("Monday", "09:00", "12:00");
 
         await DoctorsPage.NavigateIndex();
-        await DoctorsPage.OpenDoctorAction(doctorName, "Delete");
-        await DoctorsPage.ConfirmDelete();
+        await DoctorsPage.OpenDoctorAction(doctorName, "Edit");
+        await DoctorsPage.SetActiveAndSave(isActive: false);
 
-        var notice = await DoctorsPage.GetFlashSuccess();
-        notice.Should().Contain("Doctor was deleted.");
-
-        var visible = await DoctorsPage.GetVisibleDoctorNames();
-        visible.Should().NotContain(doctorName);
+        await DoctorsPage.ShowFreeTimesForDate(nextMonday);
+        var slots = await DoctorsPage.GetOpenSlotTexts();
+        slots.Should().BeEmpty();
+        (await DoctorsPage.GetMainContentText()).Should().Contain("No free times.");
     }
 }

@@ -62,4 +62,23 @@ public class DoctorsPage : BasePage
         await Page.Locator("#main form button[type='submit']").ClickAsync();
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
     }
+
+    public async Task ShowFreeTimesForDate(string dateInput)
+    {
+        await Page.Locator("#date").FillAsync(dateInput);
+        await Page.Locator("form.toolbar button[type='submit']").ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    public async Task<IReadOnlyList<string>> GetOpenSlotTexts() =>
+        await Page.Locator(".chips .chip").AllInnerTextsAsync();
+
+    public async Task SetActiveAndSave(bool isActive)
+    {
+        var activeCheckbox = Page.Locator("#IsActive");
+        if (await activeCheckbox.IsCheckedAsync() != isActive)
+            await activeCheckbox.SetCheckedAsync(isActive);
+        await Page.Locator("#main form button[type='submit']").ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
 }

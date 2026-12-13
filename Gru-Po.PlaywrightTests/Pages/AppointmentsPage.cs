@@ -73,5 +73,11 @@ public class AppointmentsPage : BasePage
     }
 
     public async Task<IReadOnlyList<string>> GetVisibleStatusBadges() =>
-        await Page.Locator("#main table.data-table tbody tr td:nth-child(5), #main .slip .badge, #main .slip .status").AllInnerTextsAsync();
+        await Page.Locator("#main table.data-table tbody tr td:nth-child(5), #main .slip .status").AllInnerTextsAsync();
+
+    public async Task<IReadOnlyList<string>> GetVisibleSlipReasons() =>
+        await Page.Locator("#main .slip .reason").AllInnerTextsAsync();
+
+    public async Task<string> GetActionsPanelText() =>
+        await Page.Locator("#main .col-lg-5 .panel").InnerTextAsync();
 }

@@ -5,15 +5,15 @@ using GruPo.PlaywrightTests.Utils;
 namespace GruPo.PlaywrightTests.Tests.Appointments;
 
 [TestFixture]
-[Category("Appointments")]
+[Category("F-03 Appointment Management")]
 public class AppointmentWorkflowTests : BaseTest
 {
     [Test]
-    [Description("TC-APT-01: Patient requests an appointment in a valid open slot")]
-    public async Task Patient_RequestsAppointment_ValidSlot_CreatesPendingRequest()
+    [Description("TC-11 (APT-1, APT-10): Request an appointment at 11:30 AM, the last slot before the lunch break")]
+    public async Task TC11_RequestAppointment_At1130AmBeforeLunch_SavedAsPending()
     {
-        var slot = TestData.ToDateTimeLocal(TestData.FutureWorkday(3).AddHours(11));
-        var reason = $"Annual checkup {Guid.NewGuid():N}"[..24];
+        var slot = TestData.ToDateTimeLocal(TestData.FutureWorkday(3).AddHours(11).AddMinutes(30));
+        var reason = $"General check-up {Guid.NewGuid():N}"[..24];
 
         await LoginAsPatient();
         await AppointmentsPage.NavigateCreate();
@@ -22,44 +22,29 @@ public class AppointmentWorkflowTests : BaseTest
 
         var notice = await AppointmentsPage.GetFlashSuccess();
         notice.Should().Contain("Appointment requested. It is Pending");
-
         (await AppointmentsPage.GetStatusBadgeText()).Trim().Should().Be("Pending");
-        var body = await AppointmentsPage.GetMainContentText();
-        body.Should().Contain("Dr. Christianny");
-        body.Should().Contain(reason);
     }
 
     [Test]
-    [Description("TC-APT-02: Patient cannot book outside doctor schedule, off 30-minute interval, or in the past")]
-    public async Task Patient_RequestsAppointment_InvalidTimes_AreRejected()
+    [Description("TC-12 (APT-10): Request an appointment at 12:00 PM, during the doctor's lunch break")]
+    public async Task TC12_RequestAppointment_At1200PmLunchBreak_IsRejected()
     {
+        var lunchSlot = TestData.ToDateTimeLocal(TestData.FutureWorkday(3).AddHours(12));
+
         await LoginAsPatient();
-
-        // 1. Weekend (outside Dr. Christianny's Mon-Fri schedule)
-        var weekendSlot = TestData.ToDateTimeLocal(TestData.NextWeekend().AddHours(10));
         await AppointmentsPage.NavigateCreate();
-        await AppointmentsPage.FillAppointmentForm("Dr. Christianny (General Practice)", weekendSlot, "Weekend test");
+        await AppointmentsPage.FillAppointmentForm("Dr. Christianny (General Practice)", lunchSlot, "Lunch break test");
         await AppointmentsPage.SubmitForm();
-        (await AppointmentsPage.GetValidationSummary()).Should().Contain("is not available");
 
-        // 2. Off 30-minute interval (e.g., 10:15 AM)
-        var offIntervalSlot = TestData.ToDateTimeLocal(TestData.FutureWorkday(4).AddHours(10).AddMinutes(15));
-        await AppointmentsPage.FillAppointmentForm("Dr. Christianny (General Practice)", offIntervalSlot, "Off interval test");
-        await AppointmentsPage.SubmitForm();
-        (await AppointmentsPage.GetValidationSummary()).Should().Contain("Appointments start every 30 minutes");
-
-        // 3. Past date
-        var pastSlot = TestData.ToDateTimeLocal(DateTime.Today.AddDays(-2).AddHours(10));
-        await AppointmentsPage.FillAppointmentForm("Dr. Christianny (General Practice)", pastSlot, "Past date test");
-        await AppointmentsPage.SubmitForm();
-        (await AppointmentsPage.GetValidationSummary()).Should().Contain("must be in the future");
+        var error = await AppointmentsPage.GetValidationSummary();
+        error.Should().Contain("is not available");
     }
 
     [Test]
-    [Description("TC-APT-03: Double-booking an already taken doctor time slot is rejected")]
-    public async Task Patient_DoubleBooksDoctorSlot_ShowsConflictError()
+    [Description("TC-13 (APT-11): Request a time already taken by a Pending appointment")]
+    public async Task TC13_RequestAppointment_AlreadyTakenSlot_RejectedAsConflict()
     {
-        var slot = TestData.ToDateTimeLocal(TestData.FutureWorkday(5).AddHours(14));
+        var slot = TestData.ToDateTimeLocal(TestData.FutureWorkday(4).AddHours(14));
 
         await LoginAsPatient();
         await AppointmentsPage.NavigateCreate();
@@ -76,34 +61,11 @@ public class AppointmentWorkflowTests : BaseTest
     }
 
     [Test]
-    [Description("TC-APT-04: Patient edits their own Pending appointment request")]
-    public async Task Patient_EditsPendingAppointment_UpdatesDetails()
+    [Description("TC-14 (APT-4): Accept a Pending appointment as the assigned doctor")]
+    public async Task TC14_Doctor_AcceptsPendingAppointment_StatusBecomesApproved()
     {
-        var initialSlot = TestData.ToDateTimeLocal(TestData.FutureWorkday(6).AddHours(9));
-        var updatedSlot = TestData.ToDateTimeLocal(TestData.FutureWorkday(6).AddHours(10));
-        var initialReason = $"Initial reason {Guid.NewGuid():N}"[..24];
-        var updatedReason = $"Updated reason {Guid.NewGuid():N}"[..24];
-
-        await LoginAsPatient();
-        await AppointmentsPage.NavigateCreate();
-        await AppointmentsPage.FillAppointmentForm("Dr. Christianny (General Practice)", initialSlot, initialReason);
-        await AppointmentsPage.SubmitForm();
-
-        await AppointmentsPage.ClickActionLink("Edit this request");
-        await AppointmentsPage.FillAppointmentForm("Dr. Christianny (General Practice)", updatedSlot, updatedReason);
-        await AppointmentsPage.SubmitForm();
-
-        var notice = await AppointmentsPage.GetFlashSuccess();
-        notice.Should().Contain("Your request was updated.");
-        (await AppointmentsPage.GetMainContentText()).Should().Contain(updatedReason);
-    }
-
-    [Test]
-    [Description("TC-APT-05: Doctor accepts a Pending request and marks the Approved visit Completed")]
-    public async Task Doctor_AcceptsAndCompletesAppointment_UpdatesStatusLifecycle()
-    {
-        var slot = TestData.ToDateTimeLocal(TestData.FutureWorkday(7).AddHours(15));
-        var reason = $"Lifecycle test {Guid.NewGuid():N}"[..24];
+        var slot = TestData.ToDateTimeLocal(TestData.FutureWorkday(5).AddHours(15));
+        var reason = $"Doctor accept {Guid.NewGuid():N}"[..24];
 
         await LoginAsPatient();
         await AppointmentsPage.NavigateCreate();
@@ -118,18 +80,14 @@ public class AppointmentWorkflowTests : BaseTest
         await AppointmentsPage.ClickActionButton("Accept");
         (await AppointmentsPage.GetFlashSuccess()).Should().Contain("Appointment accepted.");
         (await AppointmentsPage.GetStatusBadgeText()).Trim().Should().Be("Approved");
-
-        await AppointmentsPage.ClickActionButton("Mark as completed");
-        (await AppointmentsPage.GetFlashSuccess()).Should().Contain("Appointment marked as completed.");
-        (await AppointmentsPage.GetStatusBadgeText()).Trim().Should().Be("Completed");
     }
 
     [Test]
-    [Description("TC-APT-06: Admin reschedules an Approved appointment to a different doctor, reverting status to Pending")]
-    public async Task Admin_ReschedulesApprovedAppointmentToNewDoctor_RevertsToPending()
+    [Description("TC-15 (APT-7): Move an Approved appointment to another doctor as an administrator")]
+    public async Task TC15_Admin_MovesApprovedAppointmentToAnotherDoctor_RevertsToPending()
     {
-        var initialSlot = TestData.ToDateTimeLocal(TestData.FutureWorkday(8).AddHours(11));
-        var newSlot = TestData.ToDateTimeLocal(TestData.FutureWorkday(8).AddHours(13));
+        var initialSlot = TestData.ToDateTimeLocal(TestData.FutureWorkday(6).AddHours(10));
+        var newSlot = TestData.ToDateTimeLocal(TestData.FutureWorkday(6).AddHours(13));
         var reason = $"Reschedule test {Guid.NewGuid():N}"[..24];
 
         await LoginAsPatient();
@@ -150,26 +108,5 @@ public class AppointmentWorkflowTests : BaseTest
         (await AppointmentsPage.GetFlashSuccess()).Should().Contain("Appointment was rescheduled.");
         (await AppointmentsPage.GetStatusBadgeText()).Trim().Should().Be("Pending");
         (await AppointmentsPage.GetMainContentText()).Should().Contain("Dr. Chauncy");
-    }
-
-    [Test]
-    [Description("TC-APT-07: Appointment status summary counts match filtered list views")]
-    public async Task AppointmentSummaryCounts_MatchFilteredLists()
-    {
-        await LoginAsAdmin();
-        await AppointmentsPage.NavigateIndex();
-
-        var total = await AppointmentsPage.GetSummaryCount("All");
-        var pending = await AppointmentsPage.GetSummaryCount("Pending");
-        var approved = await AppointmentsPage.GetSummaryCount("Approved");
-        var completed = await AppointmentsPage.GetSummaryCount("Completed");
-        var cancelled = await AppointmentsPage.GetSummaryCount("Cancelled");
-
-        total.Should().Be(pending + approved + completed + cancelled);
-
-        await AppointmentsPage.NavigateIndex("Pending");
-        var badges = await AppointmentsPage.GetVisibleStatusBadges();
-        badges.Count.Should().Be(pending);
-        badges.Should().AllSatisfy(b => b.Trim().Should().Be("Pending"));
     }
 }

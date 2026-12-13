@@ -36,6 +36,14 @@ public static class TestData
         return day;
     }
 
+    public static DateTime NextDayOfWeek(DayOfWeek target)
+    {
+        var day = DateTime.Today.AddDays(1);
+        while (day.DayOfWeek != target)
+            day = day.AddDays(1);
+        return day;
+    }
+
     public static string ToDateTimeLocal(DateTime dt) => dt.ToString("yyyy-MM-ddTHH:mm");
 
     public static string ToDateInput(DateTime dt) => dt.ToString("yyyy-MM-dd");
