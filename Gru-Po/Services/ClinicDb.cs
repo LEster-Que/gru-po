@@ -8,10 +8,15 @@ namespace gru_po.Services
 
         public ClinicDb(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("DefaultConnection");
+            var conn = configuration.GetConnectionString("DefaultConnection");
+            _connectionString = IsConfigured(conn) ? conn : null;
         }
 
-        public bool IsEnabled => !string.IsNullOrWhiteSpace(_connectionString);
+        public static bool IsConfigured(string? connectionString) =>
+            !string.IsNullOrWhiteSpace(connectionString)
+            && !connectionString.Contains("YOUR_MYSQL_PASSWORD", StringComparison.OrdinalIgnoreCase);
+
+        public bool IsEnabled => _connectionString != null;
 
         public MySqlConnection OpenConnection()
         {

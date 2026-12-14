@@ -44,7 +44,7 @@ builder.Services.Configure<AboutOptions>(builder.Configuration.GetSection("About
 
 // Database connection + data stores (MySQL when DefaultConnection is set, in-memory fallback otherwise)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (!string.IsNullOrWhiteSpace(connectionString))
+if (ClinicDb.IsConfigured(connectionString))
 {
     builder.Services.AddDbContext<ClinicDbContext>(options =>
         options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0))));
